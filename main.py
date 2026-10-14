@@ -1,4 +1,7 @@
+import math
+
 print("=== ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА ===")
+
 
 def is_prime(number):
     if number < 2:
@@ -8,34 +11,56 @@ def is_prime(number):
             return False
     return True
 
-try:
-    number = int(input("Введите целое число: "))
 
-    if number > 0:
-        sign = "да"
-        zero = "нет"
-    elif number < 0:
-        sign = "нет"
-        zero = "нет"
-    else:
-        sign = "нет"
-        zero = "да"
+def is_perfect_square(number):
+    """Является ли число квадратом целого числа (0, 1, 4, 9, 16, ...)."""
+    if number < 0:
+        return False
+    root = math.isqrt(number)
+    return root * root == number
 
-    even = "да" if number % 2 == 0 else "нет"
-    divisible_by_3 = "да" if number % 3 == 0 else "нет"
-    divisible_by_5 = "да" if number % 5 == 0 else "нет"
 
-    digits = len(str(abs(number)))
+def yes_no(condition):
+    return "да" if condition else "нет"
 
+
+def read_int():
+    """Запрашивает целое число, пока ввод не будет корректным."""
+    while True:
+        try:
+            return int(input("\nВведите число: "))
+        except ValueError:
+            print("Ошибка: необходимо ввести целое число.")
+
+
+def ask_continue(prompt):
+    """Спрашивает да/нет, пока пользователь не даст корректный ответ."""
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer in ["да", "д"]:
+            return True
+        if answer in ["нет", "н"]:
+            return False
+        print("Ошибка: введите «да» или «нет».")
+
+
+def analyze(number):
     print(f"\nВаше число: {number}")
-    print(f"Положительное: {sign}")
-    print(f"Отрицательное: {'да' if number < 0 else 'нет'}")
-    print(f"Ноль: {zero}")
-    print(f"Четное: {even}")
-    print(f"Делится на 3: {divisible_by_3}")
-    print(f"Делится на 5: {divisible_by_5}")
-    print(f"Простое: {'да' if is_prime(number) else 'нет'}")
-    print(f"Количество цифр: {digits}")
+    print(f"Положительное: {yes_no(number > 0)}")
+    print(f"Отрицательное: {yes_no(number < 0)}")
+    print(f"Ноль: {yes_no(number == 0)}")
+    print(f"Чётное: {yes_no(number % 2 == 0)}")
+    print(f"Делится на 3: {yes_no(number % 3 == 0)}")
+    print(f"Делится на 5: {yes_no(number % 5 == 0)}")
+    print(f"Простое: {yes_no(is_prime(number))}")
+    print(f"Полный квадрат: {yes_no(is_perfect_square(number))}")
+    print(f"Количество цифр: {len(str(abs(number)))}")
 
-except ValueError:
-    print("Ошибка: необходимо ввести целое число.")
+
+while True:
+    analyze(read_int())
+    print()
+    if not ask_continue("Проверить ещё одно число? (да/нет): "):
+        break
+
+print("\nРабота программы завершена.")
