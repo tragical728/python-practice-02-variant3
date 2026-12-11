@@ -1,12 +1,12 @@
 import math
 
-print("=== ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА ===")
+from cli_support import ArgumentParser, report_error, run
 
 
 def is_prime(number):
     if number < 2:
         return False
-    for i in range(2, int(number ** 0.5) + 1):
+    for i in range(2, math.isqrt(number) + 1):
         if number % i == 0:
             return False
     return True
@@ -30,7 +30,7 @@ def read_int():
         try:
             return int(input("\nВведите число: "))
         except ValueError:
-            print("Ошибка: необходимо ввести целое число.")
+            report_error(ValueError("Введите целое число."), "Ввод числа")
 
 
 def ask_continue(prompt):
@@ -41,7 +41,7 @@ def ask_continue(prompt):
             return True
         if answer in ["нет", "н"]:
             return False
-        print("Ошибка: введите «да» или «нет».")
+        report_error(ValueError("Введите «да» или «нет»."), "Ответ на вопрос о продолжении")
 
 
 def analyze(number):
@@ -57,10 +57,48 @@ def analyze(number):
     print(f"Количество цифр: {len(str(abs(number)))}")
 
 
-while True:
-    analyze(read_int())
-    print()
-    if not ask_continue("Проверить ещё одно число? (да/нет): "):
-        break
+def interactive():
+    print("=== ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА ===")
+    while True:
+        analyze(read_int())
+        print()
+        if not ask_continue("Проверить ещё одно число? (да/нет): "):
+            break
 
-print("\nРабота программы завершена.")
+    print("\nРабота программы завершена.")
+
+
+def command_line():
+    parser = ArgumentParser(description="Проверка характеристик числа", allow_abbrev=False)
+    parser.add_argument("number", type=int, help="целое число")
+    parser.add_argument("--prime", action="store_true", help="проверить простоту")
+    parser.add_argument("--even", action="store_true", help="проверить чётность")
+    parser.add_argument("--square", action="store_true", help="проверить, является ли число полным квадратом")
+    parser.add_argument("--all", action="store_true", help="вывести все характеристики")
+    try:
+        args = parser.parse_args()
+        if not (args.prime or args.even or args.square or args.all):
+            parser.error("Укажите хотя бы один флаг проверки или --all.")
+    except ValueError as error:
+        report_error(error, "Разбор аргументов анализа числа")
+        return 1
+
+    number = args.number
+    print(f"Number: {number}")
+    if args.all:
+        print("Positive: " + ("Yes" if number > 0 else "No"))
+    if args.even or args.all:
+        print("Even: " + ("Yes" if number % 2 == 0 else "No"))
+    if args.all:
+        print("Divisible by 3: " + ("Yes" if number % 3 == 0 else "No"))
+        print("Divisible by 5: " + ("Yes" if number % 5 == 0 else "No"))
+    if args.prime or args.all:
+        print("Prime: " + ("Yes" if is_prime(number) else "No"))
+    if args.square or args.all:
+        print("Perfect square: " + ("Yes" if is_perfect_square(number) else "No"))
+    if args.all:
+        print(f"Number of digits: {len(str(abs(number)))}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(interactive, command_line))
